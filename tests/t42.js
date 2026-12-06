@@ -22,7 +22,7 @@ const { chromium } = require('playwright');
   for (const d of '1234') await p.click(`#lock-pad button[aria-label="${d}"]`);
   await p.waitForTimeout(250); const mid=await p.evaluate(()=>document.getElementById('lock').className); await p.screenshot({path:'v23-unlock-mid.png'});
   ok('во время входа идёт анимация (класс out)', /out/.test(mid), mid);
-  await p.waitForTimeout(800); ok('после анимации экран кода убран', !(await p.isVisible('#lock')));
+  await p.waitForTimeout(1800); ok('после анимации экран кода убран', !(await p.isVisible('#lock')));
   ok('данные на месте', (await p.evaluate(()=>JSON.parse(localStorage.getItem('moneva-v1')).entries.length))===2);
   ok('ошибок JS нет', errs.length===0, errs[0]);
   await b.close();

@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b6152">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -569,6 +569,34 @@ details.manual[open] .pm svg { transform: rotate(45deg); }
 .lock.out .pad, .lock.out h2, .lock.out #lock-forgot, .lock.out .lmsg { opacity: 0; transition: opacity 0.2s ease; }
 @keyframes lk-out { 0% { opacity: 1; transform: scale(1); } 55% { opacity: 1; } 100% { opacity: 0; transform: scale(1.12); } }
 @keyframes lk-pop { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(31, 214, 165, 0.7); } 60% { transform: scale(1.22); box-shadow: 0 0 0 46px rgba(31, 214, 165, 0); } 100% { transform: scale(1.5); } }
+
+/* v24: полоса сверху = анимированный фон страницы, остров с плавающим индикатором, экран кода без зума */
+html { touch-action: manipulation; background: linear-gradient(110deg, #c4f6e6, #8fe8c8, #5fd9b2, #8fe8c8, #c4f6e6); background-size: 300% 100%; animation: sb-flow 9s linear infinite; }
+@media (prefers-color-scheme: dark) { html { background: linear-gradient(110deg, #052a23, #0a5444, #0f7a62, #0a5444, #052a23); background-size: 300% 100%; } }
+:root[data-theme="dark"] { background: linear-gradient(110deg, #052a23, #0a5444, #0f7a62, #0a5444, #052a23); background-size: 300% 100%; }
+@media (prefers-reduced-motion: reduce) { html { animation: none; } }
+.statusbg { display: none; }
+body { background: var(--bg); }
+nav.tabs { width: min(calc(100vw - 24px), 420px); gap: 0; padding: 4px; }
+nav.tabs::before { content: ''; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 5); border-radius: 19px; background: var(--accent); box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--accent) 70%, transparent); transform: translateX(calc(var(--i, 0) * 100%)); transition: transform 0.42s cubic-bezier(0.3, 1.25, 0.4, 1); }
+nav.tabs button { position: relative; z-index: 1; background: none !important; font-size: 0.66rem; }
+nav.tabs button[aria-current="page"] { color: var(--accent-ink); }
+nav.tabs button:not([aria-current]) { color: var(--muted); }
+nav.tabs button .tl, nav.tabs button svg { transition: color 0.25s ease, transform 0.3s ease; }
+nav.tabs button[aria-current="page"] svg { transform: translateY(-1px) scale(1.06); }
+.lock { background: linear-gradient(180deg, #a9f0d9 0%, color-mix(in srgb, var(--accent) 8%, var(--bg)) 42%, var(--bg) 100%); }
+.lock::before { width: 340px; height: 340px; animation: lk-orbit 9s ease-in-out infinite alternate; opacity: 0.6; }
+.lock::after { width: 380px; height: 380px; animation: lk-orbit2 11s ease-in-out infinite alternate; opacity: 0.55; }
+@keyframes lk-orbit { from { transform: translate(-30px, -20px) rotate(0deg) scale(1); } to { transform: translate(120px, 160px) rotate(90deg) scale(1.2); } }
+@keyframes lk-orbit2 { from { transform: translate(30px, 20px) rotate(0deg) scale(1.1); } to { transform: translate(-130px, -150px) rotate(-90deg) scale(0.95); } }
+.lock .pad button.ghost { background: color-mix(in srgb, var(--accent) 12%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); }
+.lock .pad button.ghost svg { width: 34px; height: 34px; stroke-width: 1.8; }
+#lock-forgot { padding: 10px 20px; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius: 99px; color: var(--accent); background: color-mix(in srgb, var(--surface) 60%, transparent); font-weight: 600; }
+.lock.out { animation: lk-out 1.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+.lock.out img { animation: lk-pop 1.5s ease-out forwards; }
+.lock.out::before, .lock.out::after { animation-duration: 1.5s; opacity: 0.9; }
+@keyframes lk-out { 0% { opacity: 1; transform: scale(1); } 60% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.1); } }
+@keyframes lk-pop { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(31, 214, 165, 0.75); } 45% { transform: scale(1.18); box-shadow: 0 0 0 60px rgba(31, 214, 165, 0); } 100% { transform: scale(1.35); box-shadow: 0 0 0 90px rgba(31, 214, 165, 0); } }
 </style>
 <script>try { var __d = localStorage.getItem('moneva-v1'); if (__d && __d.indexOf('"lock":{') > -1) document.documentElement.setAttribute('data-lock', '1'); } catch (e) {}</script>
 </head>
@@ -1033,7 +1061,7 @@ details.manual[open] .pm svg { transform: rotate(45deg); }
     return f;
   }
   /* ---------- хранение: ничего не стирается, при сомнении — только чтение ---------- */
-  var LEGACY = 'semya-rashody-v1', PREV = 'moneva-prev', LSBK = 'moneva-bk', CORRUPT = 'moneva-corrupt', APPVER = '23';
+  var LEGACY = 'semya-rashody-v1', PREV = 'moneva-prev', LSBK = 'moneva-bk', CORRUPT = 'moneva-corrupt', APPVER = '24';
   var store = { safe: false, why: '', fresh: false, volatile: false, persisted: null, mirror: null, snaps: [], idb: null, lastSnap: 0 };
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { store.volatile = true; return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
@@ -2387,7 +2415,7 @@ details.manual[open] .pm svg { transform: rotate(45deg); }
     $('lang-code').textContent = I18.codes[I18.getLang()];
     TABS.forEach(function (t) { $('tab-' + t).hidden = state.tab !== t; });
     document.querySelectorAll('nav.tabs button').forEach(function (b) {
-      if (b.dataset.tab === state.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+      if (b.dataset.tab === state.tab) { b.setAttribute('aria-current', 'page'); b.parentNode.style.setProperty('--i', Array.prototype.indexOf.call(b.parentNode.children, b)); } else b.removeAttribute('aria-current');
     });
     document.querySelector('.months').hidden = state.tab === 'debts' || state.tab === 'settings';
     fillWallets();
@@ -3045,7 +3073,7 @@ details.manual[open] .pm svg { transform: rotate(45deg); }
     lockState.locked = true; lockState.buf = ''; document.documentElement.setAttribute('data-lock', '1');
     $('lock-reset').hidden = true; $('lock-msg').textContent = ''; lockDraw();
     $('lock-bio').hidden = !c.cred;
-    if (c.cred) setTimeout(lockBio, 350);
+    if (c.cred) setTimeout(lockBio, 60);
   }
   function hideLock() {
     lockState.locked = false; try { localStorage.removeItem(LOCKFAIL); } catch (e) {}
@@ -3054,7 +3082,7 @@ details.manual[open] .pm svg { transform: rotate(45deg); }
     if (!still || reduce) { lockState.buf = ''; document.documentElement.removeAttribute('data-lock'); return; }
     var dots = el.querySelectorAll('.dots i'); for (var i = 0; i < dots.length; i++) dots[i].className = 'on';
     el.classList.add('out'); document.documentElement.removeAttribute('data-lock');
-    setTimeout(function () { el.classList.remove('out'); lockState.buf = ''; lockDraw(); }, 620);
+    setTimeout(function () { el.classList.remove('out'); lockState.buf = ''; lockDraw(); }, 1500);
   }
   function lockWait() { try { var f = JSON.parse(localStorage.getItem(LOCKFAIL) || 'null'); return f && f.until > Date.now() ? Math.ceil((f.until - Date.now()) / 1000) : 0; } catch (e) { return 0; } }
   function lockFail() {
@@ -3144,6 +3172,8 @@ details.manual[open] .pm svg { transform: rotate(45deg); }
       .then(function (cr) { c.cred = b64(cr.rawId); save(); lkMsg('Вход по Face ID или отпечатку включён.'); })
       .catch(function () { $('lk-bio').checked = false; lkMsg('Не удалось включить: на этом устройстве или в этом браузере Face ID и отпечаток недоступны.', true); });
   });
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (n) { document.addEventListener(n, function (e) { e.preventDefault(); }, { passive: false }); });
+  document.addEventListener('dblclick', function (e) { e.preventDefault(); }, { passive: false });
   (function islandScroll() {
     var sc = $('scroller'), nav = document.querySelector('nav.tabs'), last = 0;
     sc.addEventListener('scroll', function () {

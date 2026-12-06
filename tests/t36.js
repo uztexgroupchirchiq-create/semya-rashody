@@ -28,7 +28,7 @@ const { chromium } = require('playwright');
   ok('содержимое скрыто', await p.evaluate(()=>getComputedStyle(document.querySelector('header, main')).visibility==='hidden'));
   for (const d of '9999') await p.click(`#lock-pad button[aria-label="${d}"]`); await p.waitForTimeout(500);
   ok('неверный код не пускает', await p.isVisible('#lock')); console.log('msg:', await p.textContent('#lock-msg'));
-  for (const d of '1234') await p.click(`#lock-pad button[aria-label="${d}"]`); await p.waitForTimeout(1000);
+  for (const d of '1234') await p.click(`#lock-pad button[aria-label="${d}"]`); await p.waitForTimeout(2000);
   ok('верный код пускает', !(await p.isVisible('#lock')));
   ok('данные на месте', (await p.evaluate(()=>JSON.parse(localStorage.getItem('moneva-v1')).entries.length))===before);
   // сворачивание: с delay=60 не блокирует сразу; ставим 0

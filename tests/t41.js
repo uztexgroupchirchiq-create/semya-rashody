@@ -23,7 +23,7 @@ const { chromium } = require('playwright');
   await p.click('nav button[data-tab=settings]'); await p.fill('#lk-pin1','1234'); await p.fill('#lk-pin2','1234'); await p.click('#lk-on'); await p.waitForTimeout(500);
   await p.check('#lk-bio'); await p.waitForTimeout(800);
   await p.evaluate(()=>document.getElementById('lk-title').scrollIntoView()); await p.waitForTimeout(300); await p.screenshot({path:'v22-settings.png'});
-  await p.reload(); await p.waitForTimeout(1500);
+  await p.reload(); await p.waitForTimeout(2800);
   ok('Face ID сработал сам, экран кода не висит', !(await p.isVisible('#lock')));
   // без авто: проверяем вид экрана кода — отключим аутентификатор
   await cdp.send('WebAuthn.disable'); await p.reload(); await p.waitForTimeout(1500);

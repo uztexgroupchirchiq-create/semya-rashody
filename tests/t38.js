@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
   await p.check('#lk-bio'); await p.waitForTimeout(800);
   console.log('msg:', await p.textContent('#lk-msg'));
   ok('ключ сохранён', await p.evaluate(()=>!!JSON.parse(localStorage.getItem('moneva-v1')).settings.lock.cred));
-  await p.reload(); await p.waitForTimeout(1500);
+  await p.reload(); await p.waitForTimeout(2800);
   ok('Face ID открыл приложение сам, без нажатий', !(await p.isVisible('#lock')));
   // отключение защиты
   await p.click('nav button[data-tab=settings]'); await p.fill('#lk-cur','4321'); await p.click('#lk-off-btn'); await p.waitForTimeout(500);
