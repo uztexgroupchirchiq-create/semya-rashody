@@ -479,6 +479,68 @@ html[data-lock="1"] body > :not(.lock) { visibility: hidden; }
 .row { border-radius: 12px; }
 nav.tabs button .ti { transition: background 0.2s, transform 0.15s; }
 nav.tabs button[aria-current="page"] .ti { background: color-mix(in srgb, var(--accent) 16%, transparent); transform: translateY(-1px); }
+
+/* v22: итоги, остров-меню, экран кода */
+.sum2 { display: grid; gap: 10px; }
+.hero { position: relative; overflow: hidden; border-radius: 22px; padding: 18px 18px 14px; color: #fff; background: linear-gradient(135deg, #08362d 0%, #0d5f4d 52%, #14a37e 125%); box-shadow: 0 16px 32px -18px rgba(8, 80, 62, 0.85); }
+.hero::before { content: ''; position: absolute; right: -50px; top: -60px; width: 190px; height: 190px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, 0.22), transparent 66%); }
+.hero::after { content: ''; position: absolute; left: -40px; bottom: -70px; width: 170px; height: 170px; border-radius: 50%; background: radial-gradient(circle, rgba(45, 240, 196, 0.22), transparent 68%); }
+.hero > * { position: relative; z-index: 1; }
+.hero .cap { color: rgba(255, 255, 255, 0.78); }
+.hero .val { color: #fff !important; }
+.hero .val.big { font-size: 2rem; letter-spacing: -0.01em; margin: 4px 0 10px; }
+.hero-sub { display: flex; flex-wrap: wrap; gap: 6px; }
+.pillw { background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 999px; padding: 4px 10px; font-size: 0.74rem; color: #fff; backdrop-filter: blur(6px); }
+.sum-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tile, .free-row { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px; box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent), 0 12px 24px -20px color-mix(in srgb, var(--accent) 50%, transparent); min-width: 0; }
+.tile .val { font-size: 1.15rem; margin: 2px 0 0; overflow-wrap: anywhere; }
+.ic-b { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; margin-bottom: 8px; }
+.ic-b svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ic-b.in { color: var(--in); background: color-mix(in srgb, var(--in) 14%, transparent); }
+.ic-b.out { color: var(--out); background: color-mix(in srgb, var(--out) 14%, transparent); }
+.free-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.free-top .cap, .free-top .val { margin: 0; }
+.free-top .val { font-size: 1.25rem; }
+.meter { height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 9%, transparent); margin: 10px 0 6px; overflow: hidden; }
+.meter i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #3ee0b4)); transition: width 0.5s ease; }
+.meter.warn i { background: linear-gradient(90deg, #d99a1c, #f0b93a); }
+.meter.over i { background: linear-gradient(90deg, var(--out), #e5584c); }
+nav.tabs { left: 50%; right: auto; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); width: min(calc(100vw - 28px), 420px); transform: translateX(-50%); padding: 6px; gap: 2px; border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); border-radius: 28px; background: color-mix(in srgb, var(--surface) 78%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.06); transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s ease; }
+nav.tabs.away { transform: translate(-50%, calc(100% + 28px)); opacity: 0; pointer-events: none; }
+nav.tabs button { border-radius: 22px; padding: 7px 2px 6px; transition: background 0.2s ease, color 0.2s ease; }
+nav.tabs button[aria-current="page"] { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+nav.tabs button[aria-current="page"] .ti { background: none; transform: none; }
+#scroller { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+.toast { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+.lock { overflow: hidden; background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--accent) 16%, var(--bg)), var(--bg) 62%); }
+.lock::before, .lock::after { content: ''; position: absolute; border-radius: 50%; filter: blur(46px); opacity: 0.55; z-index: 0; animation: lk-float 14s ease-in-out infinite alternate; }
+.lock::before { width: 280px; height: 280px; left: -90px; top: -60px; background: #1fd6a5; }
+.lock::after { width: 320px; height: 320px; right: -110px; bottom: -80px; background: #0d6a56; animation-delay: -6s; }
+.lock > * { position: relative; z-index: 1; }
+@keyframes lk-float { from { transform: translate(0, 0) scale(1); } to { transform: translate(40px, 30px) scale(1.15); } }
+.lock img { width: 84px; height: 84px; border-radius: 22px; box-shadow: 0 14px 34px -10px rgba(13, 106, 86, 0.65); animation: lk-pulse 3.2s ease-in-out infinite; }
+@keyframes lk-pulse { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4px) scale(1.04); } }
+.lock .pad { grid-template-columns: repeat(3, 78px); gap: 14px 18px; margin-top: 8px; }
+.lock .pad button { height: 78px; width: 78px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); background: color-mix(in srgb, var(--surface) 72%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: 1.7rem; font-weight: 500; display: grid; place-items: center; padding: 0; box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.3); transition: transform 0.1s ease, background 0.15s ease; }
+.lock .pad button:active { transform: scale(0.92); }
+.lock .pad button.ghost { background: none; border-color: transparent; box-shadow: none; color: var(--accent); }
+.lock .pad button svg { width: 36px; height: 36px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.lock .dots { gap: 16px; margin: 4px 0 2px; }
+.lock .dots i { width: 15px; height: 15px; transition: transform 0.15s ease, background 0.15s ease; }
+.lock .dots i.on { transform: scale(1.15); }
+.lock .dots.shake { animation: lk-shake 0.4s; }
+@keyframes lk-shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+@media (prefers-reduced-motion: reduce) { .lock::before, .lock::after, .lock img { animation: none; } nav.tabs { transition: none; } }
+.sw-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--accent) 4%, var(--surface)); cursor: pointer; }
+.sw-row .sw-t { font-size: 0.95rem; color: var(--ink); line-height: 1.3; }
+.sw-row small { display: block; color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
+input.sw { appearance: none; -webkit-appearance: none; flex: none; width: 50px; height: 30px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 20%, transparent); position: relative; transition: background 0.2s ease; margin: 0; cursor: pointer; }
+input.sw::after { content: ''; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); transition: transform 0.2s ease; }
+input.sw:checked { background: var(--accent); }
+input.sw:checked::after { transform: translateX(20px); }
+#lk-on-box > * + *, #lk-off > * + * { margin-top: 12px; }
+.lk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+input[type="password"] { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; letter-spacing: 0.3em; text-align: center; }
 </style>
 <script>try { var __d = localStorage.getItem('moneva-v1'); if (__d && __d.indexOf('"lock":{') > -1) document.documentElement.setAttribute('data-lock', '1'); } catch (e) {}</script>
 </head>
@@ -545,11 +607,23 @@ nav.tabs button[aria-current="page"] .ti { background: color-mix(in srgb, var(--
 
   <!-- ГЛАВНАЯ -->
   <main id="tab-home" class="tab" style="display:contents">
-    <section class="summary" aria-label="Итоги">
-      <div><p class="cap">Общий баланс на конец месяца</p><p class="val big num" id="balance"></p><p class="mini" id="bal-split"></p></div>
-      <div><p class="cap">Доходы</p><p class="val in num" id="income"></p></div>
-      <div><p class="cap">Расходы</p><p class="val out num" id="expense"></p></div>
-      <div><p class="cap">Свободные средства<button type="button" class="info" id="free-info" aria-label="Что такое свободные средства" aria-expanded="false">i</button></p><p class="val num" id="free"></p><p class="mini out" id="free-over" hidden></p><p class="mini" id="free-hint" hidden>Свободные средства — это то, что осталось от доходов месяца после всех расходов. Если расходов больше, чем доходов, показывается 0.</p></div>
+    <section class="sum2" aria-label="Итоги">
+      <div class="hero">
+        <p class="cap">Баланс на конец месяца</p>
+        <p class="val big num" id="balance"></p>
+        <div class="hero-sub"><span class="pillw" id="bal-prev"></span><span class="pillw" id="bal-month"></span></div>
+      </div>
+      <div class="sum-row">
+        <div class="tile"><span class="ic-b in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 7 7 17M7 8v9h9"/></svg></span><p class="cap">Доходы</p><p class="val in num" id="income"></p></div>
+        <div class="tile"><span class="ic-b out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span><p class="cap">Расходы</p><p class="val out num" id="expense"></p></div>
+      </div>
+      <div class="free-row">
+        <div class="free-top"><p class="cap">Свободные средства<button type="button" class="info" id="free-info" aria-label="Что такое свободные средства" aria-expanded="false">i</button></p><p class="val num" id="free"></p></div>
+        <div class="meter" id="meter" aria-hidden="true"><i id="meter-fill"></i></div>
+        <p class="mini" id="meter-txt"></p>
+        <p class="mini out" id="free-over" hidden></p>
+        <p class="mini" id="free-hint" hidden>Свободные средства — это то, что осталось от доходов месяца после всех расходов. Если расходов больше, чем доходов, показывается 0.</p>
+      </div>
     </section>
 
     <p class="hint out" id="debt-alert" hidden></p>
@@ -809,16 +883,16 @@ nav.tabs button[aria-current="page"] .ti { background: color-mix(in srgb, var(--
       <h2 id="lk-title">Защита входа</h2>
       <p class="hint" id="lk-state"></p>
       <div id="lk-off">
-        <div class="fields">
+        <div class="lk-grid">
           <div class="field"><label for="lk-pin1">Код (4–6 цифр)</label><input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" id="lk-pin1" autocomplete="new-password"></div>
           <div class="field"><label for="lk-pin2">Повторите код</label><input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" id="lk-pin2" autocomplete="new-password"></div>
         </div>
         <button class="btn small" type="button" id="lk-on">Включить защиту</button>
       </div>
       <div id="lk-on-box" hidden>
-        <div class="field check" id="lk-bio-row"><input type="checkbox" id="lk-bio"><label for="lk-bio" style="font-size:0.95rem;color:var(--ink)">Вход по Face ID или отпечатку пальца</label></div>
-        <div class="field"><label for="lk-delay">Спрашивать код</label><select id="lk-delay"><option value="0">Каждый раз при открытии</option><option value="60">Если приложение было закрыто больше 1 минуты</option><option value="300">Если приложение было закрыто больше 5 минут</option></select></div>
-        <div class="fields">
+        <label class="sw-row" id="lk-bio-row" for="lk-bio"><span class="sw-t">Вход по Face ID или отпечатку пальца<small>Приложение откроется само, без ввода кода</small></span><input type="checkbox" class="sw" id="lk-bio"></label>
+        <div class="field"><label for="lk-delay">Спрашивать код</label><select id="lk-delay"><option value="0">При каждом открытии</option><option value="60">Через 1 минуту в фоне</option><option value="300">Через 5 минут в фоне</option></select></div>
+        <div class="lk-grid">
           <div class="field"><label for="lk-cur">Текущий код</label><input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" id="lk-cur" autocomplete="off"></div>
           <div class="field"><label for="lk-new">Новый код</label><input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" id="lk-new" autocomplete="new-password"></div>
         </div>
@@ -930,7 +1004,7 @@ nav.tabs button[aria-current="page"] .ti { background: color-mix(in srgb, var(--
     return f;
   }
   /* ---------- хранение: ничего не стирается, при сомнении — только чтение ---------- */
-  var LEGACY = 'semya-rashody-v1', PREV = 'moneva-prev', LSBK = 'moneva-bk', CORRUPT = 'moneva-corrupt', APPVER = '21';
+  var LEGACY = 'semya-rashody-v1', PREV = 'moneva-prev', LSBK = 'moneva-bk', CORRUPT = 'moneva-corrupt', APPVER = '22';
   var store = { safe: false, why: '', fresh: false, volatile: false, persisted: null, mirror: null, snaps: [], idb: null, lastSnap: 0 };
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { store.volatile = true; return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
@@ -1335,7 +1409,12 @@ nav.tabs button[aria-current="page"] .ti { background: color-mix(in srgb, var(--
     var mstart = state.month + '-01', prevT = openTotal();
     all.forEach(function (e) { if (e.date < mstart) prevT += effect(e); });
     $('balance').textContent = signed(total);
-    $('bal-split').textContent = _f('С прошлых месяцев: {0} · за месяц: {1}', signed(prevT), signed(total - prevT));
+    $('bal-prev').textContent = _f('С прошлых месяцев: {0}', signed(prevT));
+    $('bal-month').textContent = _f('За месяц: {0}', signed(total - prevT));
+    var ratio = inM > 0 ? outM / inM : (outM > 0 ? 2 : 0);
+    $('meter-fill').style.width = Math.min(100, Math.round(ratio * 100)) + '%';
+    $('meter').className = 'meter' + (ratio > 1 ? ' over' : ratio > 0.85 ? ' warn' : '');
+    $('meter-txt').textContent = inM > 0 ? _f('Потрачено {0}% доходов', Math.round(ratio * 100)) : (outM > 0 ? _t('Доходов в этом месяце нет') : '');
     $('income').textContent = fmt(inM);
     $('expense').textContent = fmt(outM);
     $('free').textContent = fmt(Math.max(0, free));
@@ -2937,6 +3016,7 @@ nav.tabs button[aria-current="page"] .ti { background: color-mix(in srgb, var(--
     lockState.locked = true; lockState.buf = ''; document.documentElement.setAttribute('data-lock', '1');
     $('lock-reset').hidden = true; $('lock-msg').textContent = ''; lockDraw();
     $('lock-bio').hidden = !c.cred;
+    if (c.cred) setTimeout(lockBio, 350);
   }
   function hideLock() { lockState.locked = false; lockState.buf = ''; document.documentElement.removeAttribute('data-lock'); try { localStorage.removeItem(LOCKFAIL); } catch (e) {} }
   function lockWait() { try { var f = JSON.parse(localStorage.getItem(LOCKFAIL) || 'null'); return f && f.until > Date.now() ? Math.ceil((f.until - Date.now()) / 1000) : 0; } catch (e) { return 0; } }
@@ -2951,6 +3031,7 @@ nav.tabs button[aria-current="page"] .ti { background: color-mix(in srgb, var(--
     pinHash(pin, c.salt, c.it).then(function (hh) {
       if (hh === c.hash) { hideLock(); return; }
       lockFail(); lockState.buf = ''; lockDraw(); $('lock-msg').textContent = _t('Неверный код.');
+      var dd = $('lock-dots'); dd.classList.remove('shake'); void dd.offsetWidth; dd.classList.add('shake'); if (navigator.vibrate) navigator.vibrate(60);
     });
   }
   function lockBio() {
@@ -2961,9 +3042,12 @@ nav.tabs button[aria-current="page"] .ti { background: color-mix(in srgb, var(--
   (function buildPad() {
     var pad = $('lock-pad');
     ['1', '2', '3', '4', '5', '6', '7', '8', '9'].forEach(function (d) { pad.appendChild(h('button', { type: 'button', text: d, 'aria-label': d, onclick: function () { press(d); } })); });
-    var bio = h('button', { type: 'button', class: 'ghost', id: 'lock-bio', text: 'Биометрия', onclick: lockBio, hidden: true });
+    var bio = h('button', { type: 'button', class: 'ghost', id: 'lock-bio', 'aria-label': 'Войти по Face ID или отпечатку', onclick: lockBio, hidden: true });
+    bio.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 10v1.5M15 10v1.5M12 10v3.2h-1M9 15.5c1.6 1.4 4.4 1.4 6 0"/></svg>';
     pad.appendChild(bio); pad.appendChild(h('button', { type: 'button', text: '0', 'aria-label': '0', onclick: function () { press('0'); } }));
-    pad.appendChild(h('button', { type: 'button', class: 'ghost', text: '⌫', 'aria-label': 'Стереть', onclick: function () { lockState.buf = lockState.buf.slice(0, -1); lockDraw(); } }));
+    var del = h('button', { type: 'button', class: 'ghost', 'aria-label': 'Стереть', onclick: function () { lockState.buf = lockState.buf.slice(0, -1); lockDraw(); } });
+    del.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-6-6 6-6Z"/><path d="m12.5 10 4 4m0-4-4 4"/></svg>';
+    pad.appendChild(del);
     function press(d) { var c = lockCfg(); if (!c || lockState.buf.length >= c.len) return; lockState.buf += d; lockDraw(); if (lockState.buf.length === c.len) lockTry(); }
   })();
   document.addEventListener('keydown', function (ev) { if (!lockState.locked) return; if (/^[0-9]$/.test(ev.key)) { var c = lockCfg(); if (c && lockState.buf.length < c.len) { lockState.buf += ev.key; lockDraw(); if (lockState.buf.length === c.len) lockTry(); } } else if (ev.key === 'Backspace') { lockState.buf = lockState.buf.slice(0, -1); lockDraw(); } });
@@ -3023,6 +3107,15 @@ nav.tabs button[aria-current="page"] .ti { background: color-mix(in srgb, var(--
       .then(function (cr) { c.cred = b64(cr.rawId); save(); lkMsg('Вход по Face ID или отпечатку включён.'); })
       .catch(function () { $('lk-bio').checked = false; lkMsg('Не удалось включить: на этом устройстве или в этом браузере Face ID и отпечаток недоступны.', true); });
   });
+  (function islandScroll() {
+    var sc = $('scroller'), nav = document.querySelector('nav.tabs'), last = 0;
+    sc.addEventListener('scroll', function () {
+      var y = sc.scrollTop, d = y - last;
+      if (y < 50 || d < -6) nav.classList.remove('away');
+      else if (d > 6) nav.classList.add('away');
+      last = y;
+    }, { passive: true });
+  })();
   renderLockSettings();
   if (lockCfg()) showLock(); else document.documentElement.removeAttribute('data-lock');
 
