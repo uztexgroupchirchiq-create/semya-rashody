@@ -500,6 +500,8 @@ nav.tabs button[aria-current="page"] .ti { background: color-mix(in srgb, var(--
 .ic-b.out { color: var(--out); background: color-mix(in srgb, var(--out) 14%, transparent); }
 .free-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .free-top .cap, .free-top .val { margin: 0; }
+.free-top .cap { font-size: 0.7rem; letter-spacing: 0.05em; }
+.free-top .val { white-space: nowrap; }
 .free-top .val { font-size: 1.25rem; }
 .meter { height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 9%, transparent); margin: 10px 0 6px; overflow: hidden; }
 .meter i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #3ee0b4)); transition: width 0.5s ease; }
@@ -541,10 +543,37 @@ input.sw:checked::after { transform: translateX(20px); }
 #lk-on-box > * + *, #lk-off > * + * { margin-top: 12px; }
 .lk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 input[type="password"] { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; letter-spacing: 0.3em; text-align: center; }
+
+/* v23: статус-полоса, компактный остров, плюс, анимация входа */
+.wallets[hidden] { display: none !important; }
+.statusbg { position: fixed; left: 0; right: 0; top: 0; height: env(safe-area-inset-top, 0px); z-index: 40; pointer-events: none; background: linear-gradient(110deg, #b6f3df, #63dfb8, #35c196, #86eacb, #b6f3df); background-size: 300% 100%; animation: sb-flow 10s linear infinite; }
+@keyframes sb-flow { to { background-position: -300% 0; } }
+@media (prefers-color-scheme: dark) { .statusbg { background: linear-gradient(110deg, #052a23, #0a5444, #0f7a62, #0a5444, #052a23); background-size: 300% 100%; } }
+:root[data-theme="dark"] .statusbg { background: linear-gradient(110deg, #052a23, #0a5444, #0f7a62, #0a5444, #052a23); background-size: 300% 100%; }
+@media (prefers-reduced-motion: reduce) { .statusbg { animation: none; } }
+nav.tabs { bottom: max(10px, calc(env(safe-area-inset-bottom, 0px) - 8px)); width: min(calc(100vw - 64px), 372px); padding: 4px; border-radius: 24px; background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid color-mix(in srgb, var(--line) 90%, transparent); box-shadow: 0 10px 28px -10px rgba(10, 60, 48, 0.35), 0 2px 5px rgba(10, 60, 48, 0.08); }
+nav.tabs button { padding: 5px 0 4px; gap: 1px; font-size: 0.66rem; border-radius: 19px; }
+nav.tabs svg { width: 20px; height: 20px; }
+nav.tabs button[aria-current="page"] { background: var(--accent); color: var(--accent-ink); }
+nav.tabs button[aria-current="page"] .ti, nav.tabs button[aria-current="page"] svg.ic { color: var(--accent-ink); }
+#scroller { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+.toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+nav.tabs button .ti { padding: 0 !important; height: 22px; display: grid; place-items: center; }
+nav.tabs button .tl { line-height: 1.15; }
+details.manual summary::after { display: none; }
+.pm { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.pm svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; transition: transform 0.25s ease; }
+details.manual[open] .pm svg { transform: rotate(45deg); }
+.lock.out { display: flex; pointer-events: none; animation: lk-out 0.62s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+.lock.out img { animation: lk-pop 0.62s ease-out forwards; }
+.lock.out .pad, .lock.out h2, .lock.out #lock-forgot, .lock.out .lmsg { opacity: 0; transition: opacity 0.2s ease; }
+@keyframes lk-out { 0% { opacity: 1; transform: scale(1); } 55% { opacity: 1; } 100% { opacity: 0; transform: scale(1.12); } }
+@keyframes lk-pop { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(31, 214, 165, 0.7); } 60% { transform: scale(1.22); box-shadow: 0 0 0 46px rgba(31, 214, 165, 0); } 100% { transform: scale(1.5); } }
 </style>
 <script>try { var __d = localStorage.getItem('moneva-v1'); if (__d && __d.indexOf('"lock":{') > -1) document.documentElement.setAttribute('data-lock', '1'); } catch (e) {}</script>
 </head>
 <body>
+<div class="statusbg" aria-hidden="true"></div>
 <div class="lock" id="lock" role="dialog" aria-modal="true" aria-label="Вход в приложение">
   <img src="icon-192.png" alt="">
   <h2 id="lock-title">Введите код</h2>
@@ -628,10 +657,10 @@ input[type="password"] { width: 100%; box-sizing: border-box; font: inherit; fon
 
     <p class="hint out" id="debt-alert" hidden></p>
     <details class="panel fold" id="wal-box">
-      <summary><span class="fold-t">Кошельки и долги</span><svg class="ic chev" aria-hidden="true"><use href="#i-down"/></svg></summary>
-      <div class="wallets" id="wallet-grid"></div>
+      <summary><span class="fold-t">Долги</span><svg class="ic chev" aria-hidden="true"><use href="#i-down"/></svg></summary>
+      <div class="wallets" id="wallet-grid" hidden></div>
       <div class="wallets" id="debt-mini"></div>
-      <p class="mini">Баланс считает только наличные и деньги на картах. Долги не входят в него: смотрите их на вкладке «Долги».</p>
+      <p class="mini">Долги не входят в баланс: они показаны отдельно. Подробности на вкладке «Долги».</p>
     </details>
 
     <details class="panel fold" id="fx-box">
@@ -663,7 +692,7 @@ input[type="password"] { width: 100%; box-sizing: border-box; font: inherit; fon
     </section>
 
     <details class="panel manual" id="manual">
-      <summary>Добавить вручную</summary>
+      <summary><span>Добавить вручную</span><span class="pm" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></summary>
       <form id="form" autocomplete="off">
         <div class="seg" role="radiogroup" aria-label="Тип записи">
           <input type="radio" name="type" id="t-out" value="out" checked>
@@ -1004,7 +1033,7 @@ input[type="password"] { width: 100%; box-sizing: border-box; font: inherit; fon
     return f;
   }
   /* ---------- хранение: ничего не стирается, при сомнении — только чтение ---------- */
-  var LEGACY = 'semya-rashody-v1', PREV = 'moneva-prev', LSBK = 'moneva-bk', CORRUPT = 'moneva-corrupt', APPVER = '22';
+  var LEGACY = 'semya-rashody-v1', PREV = 'moneva-prev', LSBK = 'moneva-bk', CORRUPT = 'moneva-corrupt', APPVER = '23';
   var store = { safe: false, why: '', fresh: false, volatile: false, persisted: null, mirror: null, snaps: [], idb: null, lastSnap: 0 };
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { store.volatile = true; return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
@@ -3018,7 +3047,15 @@ input[type="password"] { width: 100%; box-sizing: border-box; font: inherit; fon
     $('lock-bio').hidden = !c.cred;
     if (c.cred) setTimeout(lockBio, 350);
   }
-  function hideLock() { lockState.locked = false; lockState.buf = ''; document.documentElement.removeAttribute('data-lock'); try { localStorage.removeItem(LOCKFAIL); } catch (e) {} }
+  function hideLock() {
+    lockState.locked = false; try { localStorage.removeItem(LOCKFAIL); } catch (e) {}
+    var el = $('lock'), still = document.documentElement.hasAttribute('data-lock');
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!still || reduce) { lockState.buf = ''; document.documentElement.removeAttribute('data-lock'); return; }
+    var dots = el.querySelectorAll('.dots i'); for (var i = 0; i < dots.length; i++) dots[i].className = 'on';
+    el.classList.add('out'); document.documentElement.removeAttribute('data-lock');
+    setTimeout(function () { el.classList.remove('out'); lockState.buf = ''; lockDraw(); }, 620);
+  }
   function lockWait() { try { var f = JSON.parse(localStorage.getItem(LOCKFAIL) || 'null'); return f && f.until > Date.now() ? Math.ceil((f.until - Date.now()) / 1000) : 0; } catch (e) { return 0; } }
   function lockFail() {
     var f = {}; try { f = JSON.parse(localStorage.getItem(LOCKFAIL) || '{}') || {}; } catch (e) {}
