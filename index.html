@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b6152">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MONEVA">
 <link rel="manifest" href="manifest.json">
@@ -597,11 +597,24 @@ nav.tabs button[aria-current="page"] svg { transform: translateY(-1px) scale(1.0
 .lock.out::before, .lock.out::after { animation-duration: 1.5s; opacity: 0.9; }
 @keyframes lk-out { 0% { opacity: 1; transform: scale(1); } 60% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.1); } }
 @keyframes lk-pop { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(31, 214, 165, 0.75); } 45% { transform: scale(1.18); box-shadow: 0 0 0 60px rgba(31, 214, 165, 0); } 100% { transform: scale(1.35); box-shadow: 0 0 0 90px rgba(31, 214, 165, 0); } }
+
+/* v25: компактный остров, тёмная полоса под часами, спиннер обновления */
+.statusbg { display: block; position: fixed; left: 0; right: 0; top: 0; height: env(safe-area-inset-top, 0px); z-index: 10000; pointer-events: none; background: linear-gradient(110deg, #052a23, #0a5444, #0f7a62, #0a5444, #052a23); background-size: 300% 100%; animation: sb-flow 12s ease-in-out infinite alternate; }
+nav.tabs { --w: 62px; width: auto; grid-template-columns: repeat(5, var(--w)); background: color-mix(in srgb, var(--surface) 99%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; padding: 4px; }
+nav.tabs::before { width: var(--w); transform: translateX(calc(var(--i, 0) * var(--w))); }
+:root[data-size="large"] nav.tabs { --w: 68px; }
+nav.tabs button { min-width: 0; overflow: hidden; white-space: nowrap; font-size: 0.64rem; }
+.ptr { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 6px); width: 34px; height: 34px; margin-left: -17px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--muted); box-shadow: 0 4px 14px -4px rgba(10, 60, 48, 0.4); z-index: 45; opacity: 0; transform: translateY(-60px); pointer-events: none; transition: transform 0.25s ease, opacity 0.2s ease; }
+.ptr.pull { transition: none; }
+.ptr svg { width: 22px; height: 22px; }
+.ptr.spin svg { animation: ptr-spin 0.9s steps(12) infinite; }
+@keyframes ptr-spin { to { transform: rotate(360deg); } }
 </style>
 <script>try { var __d = localStorage.getItem('moneva-v1'); if (__d && __d.indexOf('"lock":{') > -1) document.documentElement.setAttribute('data-lock', '1'); } catch (e) {}</script>
 </head>
 <body>
 <div class="statusbg" aria-hidden="true"></div>
+<div class="ptr" id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></svg></div>
 <div class="lock" id="lock" role="dialog" aria-modal="true" aria-label="Вход в приложение">
   <img src="icon-192.png" alt="">
   <h2 id="lock-title">Введите код</h2>
@@ -684,6 +697,12 @@ nav.tabs button[aria-current="page"] svg { transform: translateY(-1px) scale(1.0
     </section>
 
     <p class="hint out" id="debt-alert" hidden></p>
+    <section class="panel firstrun" id="first-run" hidden>
+      <h2>Начните учёт</h2>
+      <p class="hint">Записей пока нет. Если вы уже вели учёт и записи пропали, восстановите их из копии. Если приложение новое, просто добавьте первую запись.</p>
+      <div class="row-actions"><button type="button" class="btn" id="first-add">Добавить первую запись</button><button type="button" class="link-btn" id="first-restore">Восстановить из копии</button></div>
+    </section>
+
     <details class="panel fold" id="wal-box">
       <summary><span class="fold-t">Долги</span><svg class="ic chev" aria-hidden="true"><use href="#i-down"/></svg></summary>
       <div class="wallets" id="wallet-grid" hidden></div>
@@ -795,7 +814,7 @@ nav.tabs button[aria-current="page"] svg { transform: translateY(-1px) scale(1.0
   <main id="tab-debts" class="tab" style="display:contents" hidden>
     <section class="panel" aria-labelledby="debt-title">
       <h2 id="debt-title">Долги</h2>
-      <p class="hint">Долги видны во всех валютах сразу, какая бы валюта ни была выбрана сверху. Они не считаются ни расходом, ни доходом и не входят в баланс кошельков. На главной их нет.</p>
+      <p class="hint">Долги видны во всех валютах сразу, какая бы валюта ни была выбрана сверху. Долги показаны на главной отдельно. Они не входят в доходы, расходы и баланс кошельков.</p>
       <div id="ds-table"></div>
       <p class="hint out" id="ds-alert" hidden></p>
     </section>
@@ -963,7 +982,7 @@ nav.tabs button[aria-current="page"] svg { transform: translateY(-1px) scale(1.0
       <h2 id="ab-title">О приложении</h2>
       <p class="hint" id="ver-line"></p>
       <button class="btn ghost upd-btn" type="button" id="upd-btn"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg><span>Обновить приложение</span></button>
-      <p class="mini">Проверяет новую версию и заново загружает файлы приложения. Ваши записи при этом не удаляются.</p>
+      <p class="mini">Проверяет новую версию, очищает кэш (временные файлы приложения) и загружает приложение заново. Записи и настройки не удаляются. То же можно сделать, потянув экран вниз от самого верха.</p>
       <p class="msg" id="upd-msg" role="status" aria-live="polite"></p>
     </section>
 
@@ -991,7 +1010,7 @@ nav.tabs button[aria-current="page"] svg { transform: translateY(-1px) scale(1.0
 
   var CUR = { UZS: 'сум', RUB: '₽', TJS: 'сомони', USD: '$' };
   var CURORDER = ['UZS', 'USD', 'RUB', 'TJS'];
-  var OUT = ['Аренда квартиры', 'Питание', 'Транспорт', 'Топливо', 'Коммунальные', 'Связь и интернет', 'Здоровье', 'Одежда', 'Ребёнок', 'Образование', 'Развлечения', 'Подарки', 'Красота и уход', 'Товары для дома', 'Кредиты и рассрочки', 'Документы', 'Подписки и ИИ', 'Прочее'];
+  var OUT = ['Аренда квартиры', 'Питание', 'Транспорт', 'Топливо', 'Коммунальные', 'Связь и интернет', 'Здоровье', 'Одежда', 'Дети', 'Образование', 'Развлечения', 'Подарки', 'Красота и уход', 'Товары для дома', 'Кредиты и рассрочки', 'Документы', 'Подписки и ИИ', 'Прочее'];
   /* Две категории убраны из выбора. Старые записи с ними остаются и показываются как раньше. */
   var OUT_OLD = ['Домашние животные', 'Лишние траты'];
   var OUT_ALL = OUT.concat(OUT_OLD);
@@ -1040,7 +1059,9 @@ nav.tabs button[aria-current="page"] svg { transform: translateY(-1px) scale(1.0
     }
     if (d.settings && typeof d.settings === 'object') {
       var st = d.settings;
-      if (['light', 'emerald', 'dark', 'slate', 'beige', 'ios'].indexOf(st.theme) >= 0) f.settings.theme = st.theme;
+      var TMAP = { emerald: 'light', beige: 'light', slate: 'ios' }; /* убранные темы заменяются ближайшей по виду */
+      if (TMAP[st.theme]) f.settings.theme = TMAP[st.theme];
+      else if (['light', 'dark', 'ios'].indexOf(st.theme) >= 0) f.settings.theme = st.theme;
       if (['system', 'cambria', 'franklin', 'times', 'sitka', 'pmingliu'].indexOf(st.font) >= 0) f.settings.font = st.font;
       if (['small', 'normal', 'large'].indexOf(st.size) >= 0) f.settings.size = st.size;
       if (['ru', 'uz', 'tg'].indexOf(st.lang) >= 0) f.settings.lang = st.lang;
@@ -1051,6 +1072,9 @@ nav.tabs button[aria-current="page"] svg { transform: translateY(-1px) scale(1.0
     var oldSet = ['Хлеб', 'Продукты', 'Такси', 'Памперсы'];
     if (Array.isArray(d.quick) && d.quick.length && d.quick.every(function (q) { return q && oldSet.indexOf(q.label) >= 0; })) f.quick = fresh().quick;
     f.debts.forEach(function (x) { if (!Array.isArray(x.pays)) x.pays = []; if (!x.issued) x.issued = ''; });
+    /* «Ребёнок» переименована в «Дети»: все старые записи, платежи, подсказки и бюджет переходят на новое имя */
+    [f.entries, f.recurring, f.quick].forEach(function (arr) { arr.forEach(function (x) { if (x && x.cat === 'Ребёнок') x.cat = 'Дети'; }); });
+    Object.keys(f.budgets || {}).forEach(function (c) { var b = f.budgets[c]; if (b && typeof b === 'object' && b['Ребёнок'] != null) { if (b['Дети'] == null) b['Дети'] = b['Ребёнок']; delete b['Ребёнок']; } });
     var seen = {};
     f.wallets.forEach(function (w) { seen[w.id] = true; });
     [f.entries, f.recurring, f.debts].forEach(function (arr) {
@@ -1061,7 +1085,7 @@ nav.tabs button[aria-current="page"] svg { transform: translateY(-1px) scale(1.0
     return f;
   }
   /* ---------- хранение: ничего не стирается, при сомнении — только чтение ---------- */
-  var LEGACY = 'semya-rashody-v1', PREV = 'moneva-prev', LSBK = 'moneva-bk', CORRUPT = 'moneva-corrupt', APPVER = '24';
+  var LEGACY = 'semya-rashody-v1', PREV = 'moneva-prev', LSBK = 'moneva-bk', CORRUPT = 'moneva-corrupt', APPVER = '25';
   var store = { safe: false, why: '', fresh: false, volatile: false, persisted: null, mirror: null, snaps: [], idb: null, lastSnap: 0 };
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { store.volatile = true; return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
@@ -1310,7 +1334,7 @@ nav.tabs button[aria-current="page"] svg { transform: translateY(-1px) scale(1.0
   }
 
   /* ---------- кошельки ---------- */
-  var MAND = ['Аренда квартиры', 'Питание', 'Транспорт', 'Топливо', 'Коммунальные', 'Связь и интернет', 'Здоровье', 'Ребёнок', 'Одежда'];
+  var MAND = ['Аренда квартиры', 'Питание', 'Транспорт', 'Топливо', 'Коммунальные', 'Связь и интернет', 'Здоровье', 'Дети', 'Одежда'];
   /* Влияние записи на деньги в кошельках. Записи долгов в баланс не входят: долги считаются отдельно на вкладке «Долги». */
   function effect(e) { if (e.debt) return 0; return e.type === 'in' ? e.amount : e.type === 'out' ? -e.amount : e.sign * e.amount; }
   function openOf() { return 0; }
@@ -1333,7 +1357,7 @@ nav.tabs button[aria-current="page"] svg { transform: translateY(-1px) scale(1.0
   }
 
   /* ---------- оформление ---------- */
-  var THEMES = { light: 'Светлая', emerald: 'Изумрудная', slate: 'Сине-серая', dark: 'Тёмная', beige: 'Бежевая', ios: 'Лазурная' };
+  var THEMES = { light: 'Светлая', dark: 'Тёмная', ios: 'Лазурная' };
   var THEME_COLOR = { light: '#f2f4f3', emerald: '#ecf3ef', dark: '#0b0f0e', slate: '#e8edf3', beige: '#f3ecdd', ios: '#f2f2f7' };
   var PREVIEW = { light: ['#f2f4f3', '#0b6152'], emerald: ['#ecf3ef', '#0a6b52'], dark: ['#0b0f0e', '#46d6a6'], slate: ['#e8edf3', '#2f5496'], beige: ['#f3ecdd', '#86591a'], ios: ['#f2f2f7', '#007aff'] };
   var FONTS = { system: 'Системный (стандартный)', cambria: 'Cambria', franklin: 'Franklin Gothic Medium', times: 'Times New Roman', sitka: 'Sitka Small Semibold', pmingliu: 'PMingLiU-ExtB' };
@@ -1629,7 +1653,7 @@ nav.tabs button[aria-current="page"] svg { transform: translateY(-1px) scale(1.0
     var outM = 0, exM = 0;
     list.forEach(function (e) { if (e.type === 'out') { outM += e.amount; if (isExtra(e)) exM += e.amount; } });
     drawDonut('pie', 'pie-detail', list);
-    $('extra-line').textContent = exM ? _f('Из них лишнее: {0} ({1}% расходов)', fmt(exM), Math.round(exM / outM * 100)) : '';
+    $('extra-line').textContent = exM ? _f('Из них лишнее: {0} ({1}% расходов)', fmt(exM), pct1(exM / outM * 100)) : '';
     renderBudget();
     var all = ents();
     document.querySelectorAll('#rgroup .chip').forEach(function (b) { var on = b.dataset.g === state.rgroup; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
@@ -1684,7 +1708,7 @@ nav.tabs button[aria-current="page"] svg { transform: translateY(-1px) scale(1.0
     return { scope: scope, list: list, label: label, end: end, inc: inc, out: out, cats: cats, catList: catList, bal: bal, count: list.length, ops: ops, base: base };
   }
   function csvRows(info) {
-    var rows = [[_t('Дата'), _t('Тип'), _t('Категория'), _t('Сумма'), _t('Валюта'), _t('Кошелёк'), _t('Влияние на баланс'), _t('Комментарий'), _t('Лишнее')]];
+    var rows = [[_t('Дата'), _t('Тип'), _t('Категория'), _t('Сумма'), _t('Валюта'), _t('Кошелёк'), _t('Влияние на баланс'), _t('Комментарий'), _t('Необязательная трата')]];
     info.list.forEach(function (e) { rows.push([dmy(e.date), typeLabel(e), _t(e.cat), e.amount, db.cur, _t(wname(e.wallet)), effect(e), noteText(e.note), isExtra(e) ? _t('да') : '']); });
     return rows;
   }
@@ -1784,7 +1808,7 @@ nav.tabs button[aria-current="page"] svg { transform: translateY(-1px) scale(1.0
     var catEnd = cs.length;
     cs.push([{ v: _t('Всего расходов'), s: 'tott' }, { v: info.out, s: 'totm' }, { v: info.out ? 1 : 0, s: 'totp' }]);
     // 3. операции
-    var op = [[_t('Дата'), _t('Тип'), _t('Категория'), _t('Сумма'), _t('Валюта'), _t('Кошелёк'), _t('Влияние на баланс'), _t('Комментарий'), _t('Лишнее')].map(function (v) { return { v: v, s: 'head' }; })];
+    var op = [[_t('Дата'), _t('Тип'), _t('Категория'), _t('Сумма'), _t('Валюта'), _t('Кошелёк'), _t('Влияние на баланс'), _t('Комментарий'), _t('Необязательная трата')].map(function (v) { return { v: v, s: 'head' }; })];
     info.list.forEach(function (e) {
       var ef = effect(e);
       op.push([{ v: serial(e.date), s: 'date' }, { v: typeLabel(e), s: 'text' }, { v: _t(e.cat), s: 'text' }, { v: e.amount, s: 'money' }, { v: db.cur, s: 'text' }, { v: _t(wname(e.wallet)), s: 'text' }, { v: ef, s: ef < 0 ? 'red' : 'green' }, { v: noteText(e.note), s: 'wrap' }, { v: isExtra(e) ? _t('да') : '', s: 'text' }]);
@@ -1965,13 +1989,14 @@ nav.tabs button[aria-current="page"] svg { transform: translateY(-1px) scale(1.0
       offset += pct;
       var dot = h('div', { class: 'dot' }); dot.style.background = color;
       legend.appendChild(h('button', { type: 'button', class: 'leg', 'aria-pressed': sel === c ? 'true' : 'false', onclick: function () { pick(c); } },
-        dot, h('div', { class: 'name', text: c, title: _t(c) }), h('div', { class: 'num', text: Math.round(pct) + '% · ' + fmt(m[c]) })));
+        dot, h('div', { class: 'name', text: c, title: _t(c) }), h('div', { class: 'num', text: pct1(pct) + '% · ' + fmt(m[c]) })));
     });
     var pie = h('div', { class: 'pie' }, svg, h('div', { class: 'pie-center' }, h('div', { class: 'num', text: fmt(total) }), h('span', { text: 'всего расходов' })));
+    legend.appendChild(h('div', { class: 'hint num', style: 'text-align:right;margin:4px 2px 0', text: _t('Итого') + ': 100% · ' + fmt(total) }));
     box.appendChild(h('div', { class: 'pie-wrap' }, pie, legend));
-    box.appendChild(h('p', { class: 'hint', text: _f('Больше всего ушло на «{0}»: {1} ({2}%). Нажмите на категорию, чтобы увидеть операции.', _t(cats[0]), fmt(m[cats[0]]), Math.round(m[cats[0]] / total * 100)) }));
+    box.appendChild(h('p', { class: 'hint', text: _f('Больше всего ушло на «{0}»: {1} ({2}%). Нажмите на категорию, чтобы увидеть операции.', _t(cats[0]), fmt(m[cats[0]]), pct1(m[cats[0]] / total * 100)) }));
     if (sel) {
-      det.appendChild(h('h3', { class: 'sub', text: _f('{0}: {1} · {2}% расходов', _t(sel), fmt(m[sel]), Math.round(m[sel] / total * 100)) }));
+      det.appendChild(h('h3', { class: 'sub', text: _f('{0}: {1} · {2}% расходов', _t(sel), fmt(m[sel]), pct1(m[sel] / total * 100)) }));
       det.appendChild(h('div', { class: 'list', id: boxId + '-list' }));
       entryList(boxId + '-list', list.filter(function (e) { return e.type === 'out' && e.cat === sel; }), 0, '');
     }
@@ -2093,6 +2118,7 @@ nav.tabs button[aria-current="page"] svg { transform: translateY(-1px) scale(1.0
       gl.appendChild(h('div', { class: 'item' },
         h('div', { class: 'item-head' }, h('span', { class: 'name', text: g.name }), h('span', { class: 'num', text: _f('{0} из {1}', fmt(g.saved), fmt(g.target)) })),
         h('div', { class: 'track' }, fill),
+        h('div', { class: 'mini', text: 'Сумма учитывается в прогрессе цели. Баланс кошельков и свободные средства остаются прежними.' }),
         h('div', { class: 'hint num', text: g.saved >= g.target ? _f('{0}% · цель достигнута', Math.round(ratio * 100)) : _f('{0}% · осталось {1}', Math.round(ratio * 100), fmt(g.target - g.saved)) }), acts));
     });
 
@@ -2286,11 +2312,6 @@ nav.tabs button[aria-current="page"] svg { transform: translateY(-1px) scale(1.0
         store.safe = false; renderBanner(); save(); render();
       } }));
       b.appendChild(acts);
-    } else if (store.fresh && !dataCount(db) && !state.hideFresh) {
-      b.hidden = false;
-      b.appendChild(h('div', { class: 't', text: 'Записей пока нет' }));
-      b.appendChild(h('div', { class: 'hint', text: 'Если вы уже вели учёт и записи пропали, восстановите их из файла копии. Если приложение новое, просто начните записывать.' }));
-      b.appendChild(h('div', { class: 'inline' }, h('button', { type: 'button', class: 'btn small', text: 'Восстановить из файла', onclick: openRestore }), h('button', { type: 'button', class: 'link-btn', text: 'Скрыть', onclick: function () { state.hideFresh = true; renderBanner(); } })));
     } else if (store.volatile) {
       b.hidden = false;
       b.appendChild(h('div', { class: 't', text: 'Память браузера недоступна' }));
@@ -2409,8 +2430,10 @@ nav.tabs button[aria-current="page"] svg { transform: translateY(-1px) scale(1.0
     }
     var sy = $('say'); sy.setAttribute('placeholder', VPH[db.cur] || VPH.UZS); sy.__ru_placeholder = undefined;
   }
+  function pct1(p) { return (Math.round(p * 10) / 10).toString().replace('.', ','); }
   function render() {
     renderVoiceHint();
+    $('first-run').hidden = !!(db.entries && db.entries.length) || !!store.safe;
     $('month-label').textContent = monthTitle(state.month);
     $('lang-code').textContent = I18.codes[I18.getLang()];
     TABS.forEach(function (t) { $('tab-' + t).hidden = state.tab !== t; });
@@ -2521,7 +2544,7 @@ nav.tabs button[aria-current="page"] svg { transform: translateY(-1px) scale(1.0
   var NW = { ноль: 0, один: 1, одна: 1, одну: 1, два: 2, две: 2, три: 3, четыре: 4, пять: 5, шесть: 6, семь: 7, восемь: 8, девять: 9, десять: 10, одиннадцать: 11, двенадцать: 12, тринадцать: 13, четырнадцать: 14, пятнадцать: 15, шестнадцать: 16, семнадцать: 17, восемнадцать: 18, девятнадцать: 19, двадцать: 20, тридцать: 30, сорок: 40, пятьдесят: 50, шестьдесят: 60, семьдесят: 70, восемьдесят: 80, девяносто: 90, сто: 100, двести: 200, триста: 300, четыреста: 400, пятьсот: 500, шестьсот: 600, семьсот: 700, восемьсот: 800, девятьсот: 900 };
   var CAT_RULES = [
     ['Документы', ['документ', 'справк', 'нотариус', 'апостил', 'загранпаспорт', 'паспорт', 'госпошлин', 'пошлин', 'визу=', 'виза=', 'визы=', 'доверенност', 'легализац']],
-    ['Ребёнок', ['памперс', 'подгузник', 'смесь', 'смеси', 'мазь', 'присыпк', 'детск', 'малыш', 'ребен', 'игрушк', 'коляск', 'соск', 'пеленк', 'садик', 'детсад', 'сад=']],
+    ['Дети', ['памперс', 'подгузник', 'смесь', 'смеси', 'мазь', 'присыпк', 'детск', 'малыш', 'ребен', 'игрушк', 'коляск', 'соск', 'пеленк', 'садик', 'детсад', 'сад=']],
     ['Здоровье', ['dori', 'дору', 'здоровь', 'медицин', 'аптек', 'лекарств', 'врач', 'доктор', 'больниц', 'анализ', 'стоматолог', 'зуб', 'таблетк', 'витамин', 'поликлиник', 'лечен', 'терапевт', 'узи=', 'рентген', 'операци', 'очки=', 'линзы', 'капли']],
     ['Аренда квартиры', ['ijara', 'иҷора', 'аренд', 'квартир', 'съем', 'снимаю', 'жиль', 'жилье']],
     ['Топливо', ['топлив', 'бензин', 'benzin', 'бензоколонк', 'заправк', 'заправил', 'метан', 'пропан', 'соляр', 'дизел', 'азс=', 'газбалон']],
@@ -3024,21 +3047,64 @@ nav.tabs button[aria-current="page"] svg { transform: translateY(-1px) scale(1.0
       .then(function (keys) { return Promise.all(keys.map(function (k) { return caches.delete(k); })); })
       .then(go, go);
   }
-  $('upd-btn').addEventListener('click', function () {
-    var btn = $('upd-btn');
-    if (btn.disabled) return;
-    btn.disabled = true; btn.classList.add('spin');
-    setMsg('upd-msg', 'Проверяю обновление…');
+  $('first-add').addEventListener('click', function () { var m = $('manual'); m.open = true; try { m.scrollIntoView({ block: 'center' }); } catch (e) {} setTimeout(function () { try { $('amount').focus(); } catch (e) {} }, 250); });
+  $('first-restore').addEventListener('click', openRestore);
+  function checkAndUpdate(onFail) {
     fetch('index.html', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('http'); return r.text(); }).then(function (t) {
       var m = /APPVER = '(\d+)'/.exec(t), v = m ? m[1] : APPVER;
       try { sessionStorage.setItem('moneva-upd', v); } catch (e) {}
       setMsg('upd-msg', v !== APPVER ? 'Найдена новая версия, обновляю…' : 'Загружаю файлы заново…');
       dropCachesAndReload();
-    }).catch(function () {
+    }).catch(onFail);
+  }
+  $('upd-btn').addEventListener('click', function () {
+    var btn = $('upd-btn');
+    if (btn.disabled) return;
+    btn.disabled = true; btn.classList.add('spin');
+    setMsg('upd-msg', 'Проверяю обновление…');
+    checkAndUpdate(function () {
       btn.disabled = false; btn.classList.remove('spin');
       setMsg('upd-msg', 'Нет связи с интернетом. Приложение осталось как было, записи на месте.', true);
     });
   });
+  /* потянуть вниз от верха: то же обновление, со спиннером как в iOS */
+  (function pullToRefresh() {
+    var sc = $('scroller'), ptr = $('ptr'), svg = ptr.firstChild, y0 = null, dy = 0, busy = false, NS = 'http://www.w3.org/2000/svg';
+    for (var k = 0; k < 12; k++) {
+      var l = document.createElementNS(NS, 'line');
+      l.setAttribute('x1', '12'); l.setAttribute('y1', '3.2'); l.setAttribute('x2', '12'); l.setAttribute('y2', '7.2');
+      l.setAttribute('transform', 'rotate(' + (k * 30) + ' 12 12)'); l.setAttribute('stroke-opacity', String(0.15 + k * 0.07));
+      svg.appendChild(l);
+    }
+    function pos(y, o) { ptr.style.transform = 'translateY(' + y + 'px)'; ptr.style.opacity = o; }
+    function reset() { ptr.classList.remove('spin', 'pull'); pos(-60, 0); svg.style.transform = ''; dy = 0; y0 = null; }
+    sc.addEventListener('touchstart', function (e) {
+      if (busy || sc.scrollTop > 0 || document.documentElement.hasAttribute('data-lock') || e.touches.length !== 1 || document.querySelector('.dd-menu')) { y0 = null; return; }
+      y0 = e.touches[0].clientY; dy = 0;
+    }, { passive: true });
+    sc.addEventListener('touchmove', function (e) {
+      if (y0 == null || busy) return;
+      var d = e.touches[0].clientY - y0;
+      if (sc.scrollTop > 0 || d <= 0) { if (dy) reset(); y0 = d <= 0 ? y0 : null; return; }
+      dy = Math.min(d * 0.5, 80);
+      if (e.cancelable) e.preventDefault();
+      ptr.classList.add('pull'); pos(dy - 36, Math.min(1, dy / 40));
+      svg.style.transform = 'rotate(' + (Math.floor(dy / 5) * 30) + 'deg)';
+    }, { passive: false });
+    function end() {
+      if (y0 == null || busy) return;
+      if (dy >= 56) {
+        busy = true; svg.style.transform = ''; ptr.classList.add('spin'); pos(14, 1);
+        checkAndUpdate(function () {
+          setTimeout(function () { busy = false; reset(); }, 400);
+          toast(_t('Нет связи с интернетом. Приложение осталось как было, записи на месте.'));
+        });
+      } else reset();
+      y0 = null;
+    }
+    sc.addEventListener('touchend', end, { passive: true });
+    sc.addEventListener('touchcancel', function () { if (!busy) reset(); }, { passive: true });
+  })();
   try { var uv = sessionStorage.getItem('moneva-upd'); if (uv) { sessionStorage.removeItem('moneva-upd'); setTimeout(function () { toast(_f('Готово: версия {0}. Записи на месте.', uv)); }, 700); } } catch (e) {}
   function showUpdateBar() {
     if ($('upd-bar')) return;
