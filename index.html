@@ -620,6 +620,12 @@ nav.tabs button { overflow: visible; font-size: 0.74rem; }
 :root[data-size="large"] nav.tabs button { font-size: 0.62rem; }
 nav.tabs .tl { overflow: visible; text-overflow: clip; }
 @media (max-width: 380px) { nav.tabs button { font-size: 0.64rem; } :root[data-size="large"] nav.tabs button { font-size: 0.54rem; } }
+
+/* v28: нижний ряд клавиатуры: у каждой кнопки своя колонка, «0» всегда под «8» */
+#lock-bio { grid-column: 1; grid-row: 4; }
+#lock-pad button[aria-label="0"] { grid-column: 2; grid-row: 4; }
+#lock-pad button[aria-label="Стереть"] { grid-column: 3; grid-row: 4; }
+#lock-bio[hidden] { display: none; }
 </style>
 <script>try { var __d = localStorage.getItem('moneva-v1'); if (__d && __d.indexOf('"lock":{') > -1) document.documentElement.setAttribute('data-lock', '1'); } catch (e) {}</script>
 </head>
@@ -1096,7 +1102,7 @@ nav.tabs .tl { overflow: visible; text-overflow: clip; }
     return f;
   }
   /* ---------- хранение: ничего не стирается, при сомнении — только чтение ---------- */
-  var LEGACY = 'semya-rashody-v1', PREV = 'moneva-prev', LSBK = 'moneva-bk', CORRUPT = 'moneva-corrupt', APPVER = '27';
+  var LEGACY = 'semya-rashody-v1', PREV = 'moneva-prev', LSBK = 'moneva-bk', CORRUPT = 'moneva-corrupt', APPVER = '28';
   var store = { safe: false, why: '', fresh: false, volatile: false, persisted: null, mirror: null, snaps: [], idb: null, lastSnap: 0 };
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { store.volatile = true; return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
