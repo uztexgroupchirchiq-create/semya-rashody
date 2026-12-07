@@ -19,13 +19,12 @@ const { chromium, devices } = require('playwright');
   ok('обрыв: спиннер убран', await p.evaluate(() => !document.getElementById('ptr').classList.contains('spin')));
   ok('обрыв: записи на месте', await p.evaluate(() => JSON.parse(localStorage.getItem('moneva-v1')).entries.length === 1));
   await ctx.unroute('**/i18n.js');
-  // 2. связь есть: обновились, остались на том же адресе, регистрация воркера на месте
-  const nav = p.waitForNavigation({ timeout: 8000 }).catch(() => null);
-  await pull(); await nav; await p.waitForTimeout(1500);
-  ok('остались на сайте', p.url() === 'http://localhost:8786/index.html', p.url());
-  ok('маркер сброшен (страница перезагружена)', await p.evaluate(() => window.__marker !== 1));
-  ok('воркер зарегистрирован', await p.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())));
+  // 2. версия та же: обновляем файлы и остаёмся на странице без перезагрузки
+  await pull(); await p.waitForTimeout(2500);
+  ok('та же версия: страница не перезагружалась (никуда не выбросило)', await p.evaluate(() => window.__marker === 1));
+  ok('та же версия: спиннер убран', await p.evaluate(() => !document.getElementById('ptr').classList.contains('spin')));
   ok('кэш на месте', await p.evaluate(async () => (await caches.keys()).length >= 1));
+  ok('воркер зарегистрирован', await p.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())));
   ok('записи на месте', await p.evaluate(() => JSON.parse(localStorage.getItem('moneva-v1')).entries.length === 1));
   ok('нет ошибок JS', errs.length === 0, errs[0]);
   await b.close(); console.log(bad ? 'ПРОВАЛОВ: ' + bad : 'ВСЕ ОК'); process.exit(bad ? 1 : 0);

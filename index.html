@@ -611,6 +611,15 @@ html, body { overscroll-behavior: none; }
 .ptr svg { width: 22px; height: 22px; }
 .ptr.spin svg { animation: ptr-spin 0.9s steps(12) infinite; }
 @keyframes ptr-spin { to { transform: rotate(360deg); } }
+
+/* v26.1: остров шире, почти до краёв экрана; подписи не обрезаются */
+nav.tabs { --w: auto; width: min(calc(100vw - 44px), 460px); grid-template-columns: repeat(5, 1fr); }
+nav.tabs::before { width: calc((100% - 8px) / 5); transform: translateX(calc(var(--i, 0) * 100%)); }
+:root[data-size="large"] nav.tabs { --w: auto; }
+nav.tabs button { overflow: visible; font-size: 0.74rem; }
+:root[data-size="large"] nav.tabs button { font-size: 0.62rem; }
+nav.tabs .tl { overflow: visible; text-overflow: clip; }
+@media (max-width: 380px) { nav.tabs button { font-size: 0.64rem; } :root[data-size="large"] nav.tabs button { font-size: 0.54rem; } }
 </style>
 <script>try { var __d = localStorage.getItem('moneva-v1'); if (__d && __d.indexOf('"lock":{') > -1) document.documentElement.setAttribute('data-lock', '1'); } catch (e) {}</script>
 </head>
@@ -1087,7 +1096,7 @@ html, body { overscroll-behavior: none; }
     return f;
   }
   /* ---------- хранение: ничего не стирается, при сомнении — только чтение ---------- */
-  var LEGACY = 'semya-rashody-v1', PREV = 'moneva-prev', LSBK = 'moneva-bk', CORRUPT = 'moneva-corrupt', APPVER = '26';
+  var LEGACY = 'semya-rashody-v1', PREV = 'moneva-prev', LSBK = 'moneva-bk', CORRUPT = 'moneva-corrupt', APPVER = '27';
   var store = { safe: false, why: '', fresh: false, volatile: false, persisted: null, mirror: null, snaps: [], idb: null, lastSnap: 0 };
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { store.volatile = true; return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
@@ -3045,7 +3054,7 @@ html, body { overscroll-behavior: none; }
      Регистрацию сервис-воркера не снимаем. Если связь оборвалась, кэш остаётся прежним и приложение работает. */
   var APP_FILES = ['./', './index.html', './manifest.json', './i18n.js', './pdf.js', './pdf-fonts.js', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './logo-mark.png', './apple-touch-icon.png', './favicon-32.png'];
   function reloadHere() { try { location.replace(location.pathname + location.search); } catch (e) { location.reload(); } }
-  function dropCachesAndReload(ver) {
+  function dropCachesAndReload(ver, stay) {
     if (!window.caches || location.protocol === 'file:') { reloadHere(); return Promise.resolve(); }
     return Promise.all(APP_FILES.map(function (u) {
       return fetch(new Request(u, { cache: 'reload' })).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r; });
@@ -3055,13 +3064,16 @@ html, body { overscroll-behavior: none; }
       }).then(function (c) { return Promise.all(rs.map(function (r, n) { return c.put(APP_FILES[n], r.clone()).catch(function () {}); })); });
     }).then(function () {
       if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) return navigator.serviceWorker.getRegistration().then(function (reg) { return reg && reg.update().catch(function () {}); }).catch(function () {});
-    }).then(reloadHere);
+    }).then(function () { if (!stay) reloadHere(); });
   }
   $('first-add').addEventListener('click', function () { var m = $('manual'); m.open = true; try { m.scrollIntoView({ block: 'center' }); } catch (e) {} setTimeout(function () { try { $('amount').focus(); } catch (e) {} }, 250); });
   $('first-restore').addEventListener('click', openRestore);
-  function checkAndUpdate(onFail) {
+  function checkAndUpdate(onFail, onSame) {
     fetch('index.html', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('http'); return r.text(); }).then(function (t) {
       var m = /APPVER = '(\d+)'/.exec(t), v = m ? m[1] : APPVER;
+      if (v === APPVER && onSame) { /* версия та же: обновляем файлы в кэше и остаёмся на странице, без перезагрузки */
+        return dropCachesAndReload(v, true).then(onSame);
+      }
       try { sessionStorage.setItem('moneva-upd', v); } catch (e) {}
       setMsg('upd-msg', v !== APPVER ? 'Найдена новая версия, обновляю…' : 'Загружаю файлы заново…');
       return dropCachesAndReload(v);
@@ -3075,6 +3087,9 @@ html, body { overscroll-behavior: none; }
     checkAndUpdate(function () {
       btn.disabled = false; btn.classList.remove('spin');
       setMsg('upd-msg', 'Нет связи с интернетом. Приложение осталось как было, записи на месте.', true);
+    }, function () {
+      btn.disabled = false; btn.classList.remove('spin');
+      setMsg('upd-msg', 'У вас последняя версия, файлы обновлены. Записи на месте.');
     });
   });
   /* потянуть вниз от верха: то же обновление, со спиннером как в iOS */
@@ -3108,6 +3123,9 @@ html, body { overscroll-behavior: none; }
         checkAndUpdate(function () {
           setTimeout(function () { busy = false; reset(); }, 400);
           toast(_t('Нет связи с интернетом. Приложение осталось как было, записи на месте.'));
+        }, function () {
+          setTimeout(function () { busy = false; reset(); }, 500);
+          toast(_t('У вас последняя версия, файлы обновлены. Записи на месте.'));
         });
       } else reset();
       y0 = null;
