@@ -1,6 +1,6 @@
 // Кэш для работы без интернета. Сначала сеть (чтобы телефон всегда получал свежую версию), при плохой связи или без интернета — кэш.
 // Данные пользователя здесь не хранятся и не удаляются: они лежат в памяти браузера, а не в этом кэше.
-var CACHE = 'moneva-v25';
+var CACHE = 'moneva-v26';
 var FILES = ['./', './index.html', './manifest.json', './i18n.js', './pdf.js', './pdf-fonts.js', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './logo-mark.png', './apple-touch-icon.png', './favicon-32.png'];
 
 self.addEventListener('install', function (e) {
@@ -25,6 +25,8 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  // запросы обновления («свежие файлы») идут прямо в сеть: без связи они честно падают, а не берут старое из кэша
+  if (req.cache === 'reload' || req.cache === 'no-store') return;
   e.respondWith(new Promise(function (resolve) {
     var done = false;
     function give(r) { if (!done && r) { done = true; resolve(r); } }

@@ -600,10 +600,12 @@ nav.tabs button[aria-current="page"] svg { transform: translateY(-1px) scale(1.0
 
 /* v25: компактный остров, тёмная полоса под часами, спиннер обновления */
 .statusbg { display: block; position: fixed; left: 0; right: 0; top: 0; height: env(safe-area-inset-top, 0px); z-index: 10000; pointer-events: none; background: linear-gradient(110deg, #052a23, #0a5444, #0f7a62, #0a5444, #052a23); background-size: 300% 100%; animation: sb-flow 12s ease-in-out infinite alternate; }
-nav.tabs { --w: 62px; width: auto; grid-template-columns: repeat(5, var(--w)); background: color-mix(in srgb, var(--surface) 99%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; padding: 4px; }
+nav.tabs { --w: 59px; width: auto; grid-template-columns: repeat(5, var(--w)); background: color-mix(in srgb, var(--surface) 99%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; padding: 4px; }
 nav.tabs::before { width: var(--w); transform: translateX(calc(var(--i, 0) * var(--w))); }
-:root[data-size="large"] nav.tabs { --w: 68px; }
-nav.tabs button { min-width: 0; overflow: hidden; white-space: nowrap; font-size: 0.64rem; }
+:root[data-size="large"] nav.tabs { --w: 66px; }
+nav.tabs button { min-width: 0; overflow: hidden; white-space: nowrap; font-size: 0.64rem; padding-left: 0; padding-right: 0; }
+html, body { overscroll-behavior: none; }
+#scroller { overscroll-behavior-y: contain; }
 .ptr { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 6px); width: 34px; height: 34px; margin-left: -17px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--muted); box-shadow: 0 4px 14px -4px rgba(10, 60, 48, 0.4); z-index: 45; opacity: 0; transform: translateY(-60px); pointer-events: none; transition: transform 0.25s ease, opacity 0.2s ease; }
 .ptr.pull { transition: none; }
 .ptr svg { width: 22px; height: 22px; }
@@ -1085,7 +1087,7 @@ nav.tabs button { min-width: 0; overflow: hidden; white-space: nowrap; font-size
     return f;
   }
   /* ---------- хранение: ничего не стирается, при сомнении — только чтение ---------- */
-  var LEGACY = 'semya-rashody-v1', PREV = 'moneva-prev', LSBK = 'moneva-bk', CORRUPT = 'moneva-corrupt', APPVER = '25';
+  var LEGACY = 'semya-rashody-v1', PREV = 'moneva-prev', LSBK = 'moneva-bk', CORRUPT = 'moneva-corrupt', APPVER = '26';
   var store = { safe: false, why: '', fresh: false, volatile: false, persisted: null, mirror: null, snaps: [], idb: null, lastSnap: 0 };
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { store.volatile = true; return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
@@ -3039,13 +3041,21 @@ nav.tabs button { min-width: 0; overflow: hidden; white-space: nowrap; font-size
       el.addEventListener('toggle', function () { try { localStorage.setItem('moneva-fold-' + x[0], el.open ? '1' : '0'); } catch (e) {} });
     });
   })();
-  function dropCachesAndReload() {
-    var go = function () { location.reload(); };
-    if (!('serviceWorker' in navigator) || location.protocol === 'file:') { go(); return; }
-    navigator.serviceWorker.getRegistrations().then(function (regs) { return Promise.all(regs.map(function (r) { return r.unregister(); })); })
-      .then(function () { return window.caches ? caches.keys() : []; })
-      .then(function (keys) { return Promise.all(keys.map(function (k) { return caches.delete(k); })); })
-      .then(go, go);
+  /* Обновление без «окна без файлов»: сначала скачиваем свежие файлы, и только потом заменяем старый кэш.
+     Регистрацию сервис-воркера не снимаем. Если связь оборвалась, кэш остаётся прежним и приложение работает. */
+  var APP_FILES = ['./', './index.html', './manifest.json', './i18n.js', './pdf.js', './pdf-fonts.js', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './logo-mark.png', './apple-touch-icon.png', './favicon-32.png'];
+  function reloadHere() { try { location.replace(location.pathname + location.search); } catch (e) { location.reload(); } }
+  function dropCachesAndReload(ver) {
+    if (!window.caches || location.protocol === 'file:') { reloadHere(); return Promise.resolve(); }
+    return Promise.all(APP_FILES.map(function (u) {
+      return fetch(new Request(u, { cache: 'reload' })).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r; });
+    })).then(function (rs) {
+      return caches.keys().then(function (keys) { return Promise.all(keys.map(function (k) { return caches.delete(k); })); }).then(function () {
+        return caches.open('moneva-v' + (ver || APPVER));
+      }).then(function (c) { return Promise.all(rs.map(function (r, n) { return c.put(APP_FILES[n], r.clone()).catch(function () {}); })); });
+    }).then(function () {
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) return navigator.serviceWorker.getRegistration().then(function (reg) { return reg && reg.update().catch(function () {}); }).catch(function () {});
+    }).then(reloadHere);
   }
   $('first-add').addEventListener('click', function () { var m = $('manual'); m.open = true; try { m.scrollIntoView({ block: 'center' }); } catch (e) {} setTimeout(function () { try { $('amount').focus(); } catch (e) {} }, 250); });
   $('first-restore').addEventListener('click', openRestore);
@@ -3054,7 +3064,7 @@ nav.tabs button { min-width: 0; overflow: hidden; white-space: nowrap; font-size
       var m = /APPVER = '(\d+)'/.exec(t), v = m ? m[1] : APPVER;
       try { sessionStorage.setItem('moneva-upd', v); } catch (e) {}
       setMsg('upd-msg', v !== APPVER ? 'Найдена новая версия, обновляю…' : 'Загружаю файлы заново…');
-      dropCachesAndReload();
+      return dropCachesAndReload(v);
     }).catch(onFail);
   }
   $('upd-btn').addEventListener('click', function () {

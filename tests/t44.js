@@ -19,7 +19,7 @@ const { chromium } = require('playwright');
     ok(lang+': 3 темы', await p.evaluate(()=>document.querySelectorAll('#swatches .swatch').length)===3);
     ok(lang+': приглашение скрыто при записях', await p.evaluate(()=>document.getElementById('first-run').hidden));
     const n = await p.evaluate(()=>{const nav=document.querySelector('nav.tabs');const r=nav.getBoundingClientRect();const bs=[...nav.querySelectorAll('button')].map(x=>[x.scrollWidth>x.clientWidth+1,x.querySelector('.tl')?x.querySelector('.tl').scrollWidth>x.clientWidth:false]);return {w:Math.round(r.width),over:bs.flat().some(Boolean),bg:getComputedStyle(nav).backdropFilter}});
-    ok(lang+': остров узкий и подписи влезают', n.w<=352 && !n.over, JSON.stringify(n));
+    ok(lang+': остров узкий и подписи влезают', n.w<=(size==='large'?352:312) && !n.over, JSON.stringify(n));
     if (lang==='ru') await p.screenshot({path:'/tmp/v25-nav.png',clip:{x:0,y:730,width:390,height:114}});
     ok(lang+': ошибок JS нет', errs.length===0, errs[0]);
     await ctx.close();
